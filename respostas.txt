@@ -1,0 +1,82 @@
+Nome: Júlio Souza
+Turma: _____3c1_____
+
+1. As classes que representam as tabelas do banco SQLite ficam na pasta models/.
+
+2. O banco criado é streamflix.db. A configuração está no projeto Flask utilizando SQLite.
+
+3. As classes Model do projeto são:
+- FilmeFavorito (models/filme_favorito.py)
+- HistoricoBusca (models/historico_busca.py)
+
+4. FilmeFavorito e HistoricoBusca herdam de ModeloBase. Por herança elas recebem campos comuns como id, data_criacao e data_atualizacao.
+
+5. O __tablename__ da tabela de favoritos é "filmes_favoritos". Ele é usado para definir explicitamente o nome da tabela no banco.
+
+6. A coluna que guarda o id do filme da API é tmdb_id. Ela possui nullable=False e unique=True.
+
+7. O método adicionar() verifica se o filme já existe através do tmdb_id. Se existir, retorna o registro existente. Caso contrário, cria um novo favorito, adiciona na sessão, executa commit e retorna o objeto criado.
+
+8. O método que lista as últimas buscas está na classe HistoricoBusca, método ultimas(), em models/historico_busca.py.
+
+9. O model não salva todos os dados da API. Alguns campos salvos são:
+- tmdb_id
+- titulo
+- poster_path
+- nota
+- ano
+
+10. Em models/__init__.py são exportados db, ModeloBase, FilmeFavorito e HistoricoBusca. Isso facilita importar diretamente as classes necessárias.
+
+11. Existem 3 Blueprints:
+- dashboard
+- filmes
+- favoritos
+
+12. A rota /filmes/populares está em controllers/filmes_controller.py. A função responsável é populares().
+
+13. Antes de chamar render_template, a função populares() chama a API através de api.filmes_populares() e consulta os favoritos usando FilmeFavorito.listar().
+
+14. O controller responsável é controllers/filmes_controller.py. O model utilizado é HistoricoBusca através do método HistoricoBusca.registrar().
+
+15. O método HTTP utilizado para adicionar favoritos é POST. A rota é /favoritos/adicionar/<tmdb_id>.
+
+16. Se api.detalhe(filme_id) retornar None, o controller redireciona o usuário para a página de filmes populares.
+
+17. Os Blueprints são registrados no arquivo app.py através de app.register_blueprint().
+
+18. A página inicial "/" é controlada por dashboard_controller.py. As variáveis enviadas são populares, melhores, total_favoritos, historico e modo_demo.
+
+19. services/tmdb_api.py pertence à camada Service. Ela é utilizada pelos Controllers para acessar e tratar os dados da API do TMDB.
+
+20. O termo pode vir de request.args (GET) ou request.form (POST). O formulário principal da home utiliza GET.
+
+21. Os templates HTML ficam em views/templates/.
+
+22. O template base é layout.html. Os outros templates utilizam {% extends "layout.html" %}.
+
+23. Os links do menu são:
+- dashboard.index
+- filmes.populares
+- filmes.melhores
+- filmes.buscar
+- favoritos.listar
+
+24. A seção "Onde assistir (Brasil)" utiliza dados fornecidos pelo método streaming() da classe TmdbApi.
+
+25. O arquivo filmes/_card.html é um componente reutilizável utilizado para exibir filmes em várias telas.
+
+26. O template de detalhes recebe a variável favorito enviada pelo controller para verificar se o filme já está salvo.
+
+27. O CSS está em static/css/style.css e é carregado através de {{ url_for('static', filename='css/style.css') }}.
+
+28. A tela favoritos/lista.html utiliza um loop Jinja para percorrer os favoritos salvos e exibir os dados.
+
+29. {% if modo_demo %} verifica se o sistema está rodando em modo demonstração. A variável é enviada pelos controllers para os templates.
+
+30. Fluxo completo:
+View → Usuário clica em salvar favorito.
+Controller → favoritos_controller.py recebe a requisição.
+Model → FilmeFavorito.adicionar() grava no SQLite.
+Controller → executa redirect.
+View → usuário retorna para a página desejada.
